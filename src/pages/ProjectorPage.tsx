@@ -8,7 +8,6 @@ import './projector.css'
 
 type ProjectorProfiles = ReturnType<typeof useProjectorProfiles>
 
-const chartTime = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', second: '2-digit' })
 const percentageTicks = [0, 25, 50, 75, 100]
 
 function Leaderboard({ leaders, error }: Pick<ProjectorProfiles, 'leaders' | 'error'>) {
@@ -80,43 +79,34 @@ function YesProbability({ market }: { market: Market }) {
   )
 }
 
-function PriceChart({ market, trades, error }: { market: Market; trades: MarketTrade[]; error: string | null }) {
+function PriceChart({ trades, error }: { trades: MarketTrade[]; error: string | null }) {
   const data = useMemo(() => {
-    const points = trades.flatMap((trade) => {
-      const time = Date.parse(trade.created_at ?? '')
-      return Number.isFinite(time) && trade.price_yes_after !== null
-        ? [{ time, price: trade.price_yes_after * 100 }]
-        : []
-    })
-    const created = Date.parse(market.created_at ?? '')
-    const firstTrade = points[0]?.time
-    const start = Number.isFinite(created) ? Math.min(created, firstTrade ?? created) : firstTrade ?? 0
-    return [{ time: start, price: 50 }, ...points]
-  }, [market.created_at, trades])
+    const points = [{ tradeIndex: 0, price: 50 }]
+    for (const { price_yes_after } of trades) {
+      if (price_yes_after !== null) {
+        points.push({ tradeIndex: points.length, price: price_yes_after * 100 })
+      }
+    }
+    return points
+  }, [trades])
 
   const hasTrades = data.length > 1
 
   return (
-    <section className="projector-chart" aria-label="YES probability over time">
+    <section className="projector-chart" aria-label="YES probability by trade">
       <h2>Price history</h2>
       {error && <p className="projector-muted">Trade history unavailable</p>}
       <div className="projector-chart-plot">
         <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <LineChart data={data} margin={{ top: 10, right: 16, bottom: 4, left: 0 }}>
             <CartesianGrid vertical={false} stroke="#303030" strokeDasharray="5 6" />
-            <XAxis
-              dataKey="time" type="number" scale="time" hide={!hasTrades}
-              domain={hasTrades ? ['dataMin', 'dataMax'] : [data[0].time, data[0].time + 60_000]}
-              tickFormatter={(time: number) => chartTime.format(time)}
-              tick={{ fill: '#a3a3a3', fontSize: 16 }} axisLine={false} tickLine={false}
-              tickCount={5} minTickGap={56}
-            />
+            <XAxis dataKey="tradeIndex" type="number" domain={[0, Math.max(1, data.length - 1)]} hide />
             <YAxis
               type="number" domain={[0, 100]} ticks={percentageTicks} tickFormatter={(tick: number) => `${tick}%`}
               tick={{ fill: '#a3a3a3', fontSize: 16 }} axisLine={false} tickLine={false} width={62}
             />
             {!hasTrades && <ReferenceLine y={50} stroke="var(--color-yes)" strokeWidth={3} />}
-            <Line type="monotoneX" dataKey="price" stroke="var(--color-yes)" strokeWidth={4} dot={false} activeDot={false} isAnimationActive={false} />
+            <Line type="stepAfter" dataKey="price" stroke="var(--color-yes)" strokeWidth={4} dot={false} activeDot={false} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -158,7 +148,7 @@ function ProjectorMarket({ market, profiles }: { market: Market; profiles: Proje
         <h1>{market.question}</h1>
         <YesProbability market={market} />
       </div>
-      <PriceChart market={market} trades={trades} error={error} />
+      <PriceChart trades={trades} error={error} />
       <TradeTicker trades={trades} nicknames={profiles.nicknames} loadNicknames={profiles.loadNicknames} />
     </div>
   )
