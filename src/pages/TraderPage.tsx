@@ -1,10 +1,12 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { FloorLayout } from '../components/FloorLayout'
 import { useProfile } from '../hooks/useProfile'
 import { supabase } from '../lib/supabase'
 import { TraderMarket } from './TraderMarket'
 
 const maxNicknameLength = 20
+const explainerHeadline = 'The Floor — a live prediction market'
 
 let pendingSignIn: Promise<string> | undefined
 
@@ -27,6 +29,47 @@ function getTraderId() {
   })
 
   return pendingSignIn
+}
+
+function TraderExplainer({ collapsed = false }: { collapsed?: boolean }) {
+  const content = (
+    <div className="mt-2.5 space-y-3">
+      <p className="text-sm text-neutral-200">
+        Get 1,000 play coins. Bet YES or NO on live questions. Prices move in real time with every trade.
+      </p>
+      <ol className="grid grid-cols-3 gap-2 text-xs font-bold sm:text-sm">
+        <li>1. Pick a nickname</li>
+        <li>2. Buy YES or NO</li>
+        <li>3. Win coins when the market resolves</li>
+      </ol>
+      <p className="text-xs text-neutral-400">
+        Built on Supabase Auth, Postgres and Realtime. Projector view:{' '}
+        <Link className="font-bold text-yes underline underline-offset-2" to="/screen">/screen</Link>
+      </p>
+    </div>
+  )
+
+  if (collapsed) {
+    return (
+      <details className="mx-auto mb-2 w-full max-w-xl border-b border-white/15 pb-2">
+        <summary className="cursor-pointer truncate text-xs font-bold text-neutral-300 sm:text-sm" title={explainerHeadline}>
+          {explainerHeadline}
+        </summary>
+        {content}
+      </details>
+    )
+  }
+
+  return (
+    <section className="mb-6 w-full max-w-xl border-b border-white/15 pb-4">
+      <h1 className="text-2xl leading-tight font-black tracking-tight sm:text-3xl">{explainerHeadline}</h1>
+      {content}
+    </section>
+  )
+}
+
+function TraderEntry({ children }: { children: ReactNode }) {
+  return <FloorLayout><TraderExplainer />{children}</FloorLayout>
 }
 
 function NicknameForm({ onSaved }: { onSaved: () => Promise<void> }) {
@@ -54,8 +97,8 @@ function NicknameForm({ onSaved }: { onSaved: () => Promise<void> }) {
 
   return (
     <form className="w-full max-w-xl" onSubmit={submit}>
-      <h1 className="display-heading" id="nickname-heading">Pick a nickname</h1>
-      <div className="relative mt-8">
+      <h2 className="text-3xl font-black tracking-tight sm:text-5xl" id="nickname-heading">Pick a nickname</h2>
+      <div className="relative mt-4">
         <input
           aria-labelledby="nickname-heading"
           aria-describedby={error ? 'nickname-error' : undefined}
@@ -83,7 +126,7 @@ function NicknameForm({ onSaved }: { onSaved: () => Promise<void> }) {
 function Retry({ title, message, onRetry }: { title: string; message: string; onRetry: () => void }) {
   return (
     <div className="max-w-xl">
-      <h1 className="display-heading">{title}</h1>
+      <h2 className="display-heading">{title}</h2>
       <p className="mt-4 text-neutral-300" role="alert">{message}</p>
       <button className="floor-button mt-5" type="button" onClick={onRetry}>Try again</button>
     </div>
@@ -96,6 +139,7 @@ function TraderProfile({ userId }: { userId: string }) {
   if (profile) {
     return (
       <FloorLayout profile={profile}>
+        <TraderExplainer collapsed />
         <TraderMarket userId={userId} refreshProfile={refresh} />
       </FloorLayout>
     )
@@ -105,9 +149,7 @@ function TraderProfile({ userId }: { userId: string }) {
   if (isLoading) content = <p role="status">Loading your profile…</p>
   if (error) content = <Retry title="Profile unavailable" message={error} onRetry={refresh} />
 
-  return (
-    <FloorLayout>{content}</FloorLayout>
-  )
+  return <TraderEntry>{content}</TraderEntry>
 }
 
 export function TraderPage() {
@@ -131,26 +173,26 @@ export function TraderPage() {
 
   if (!supabase) {
     return (
-      <FloorLayout>
+      <TraderEntry>
         <div className="max-w-xl">
-          <h1 className="display-heading">Connect Supabase</h1>
+          <h2 className="display-heading">Connect Supabase</h2>
           <p className="mt-4 text-neutral-300">Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.local.</p>
         </div>
-      </FloorLayout>
+      </TraderEntry>
     )
   }
 
   if (error) {
     return (
-      <FloorLayout>
+      <TraderEntry>
         <Retry title="Could not join" message={error} onRetry={() => {
           setError(null)
           setAttempt((value) => value + 1)
         }} />
-      </FloorLayout>
+      </TraderEntry>
     )
   }
 
-  if (!userId) return <FloorLayout><p role="status">Connecting to The Floor…</p></FloorLayout>
+  if (!userId) return <TraderEntry><p role="status">Connecting to The Floor…</p></TraderEntry>
   return <TraderProfile key={userId} userId={userId} />
 }
