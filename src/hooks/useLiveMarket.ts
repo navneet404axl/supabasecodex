@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase'
 
 export type Side = 'yes' | 'no'
 
-type Market = {
+export type Market = {
   id: string
   question: string
   b: number
@@ -11,6 +11,11 @@ type Market = {
   q_no: number
   status: 'open' | 'closed' | 'resolved'
   outcome: Side | null
+  created_at: string | null
+}
+
+export function getYesProbability({ q_yes, q_no, b }: Market) {
+  return 1 / (1 + Math.exp((q_no - q_yes) / b))
 }
 
 export function useLiveMarket() {
@@ -24,7 +29,7 @@ export function useLiveMarket() {
     const read = ++latestRead.current
     const { data, error } = await supabase
       .from('markets')
-      .select('id, question, b, q_yes, q_no, status, outcome')
+      .select('id, question, b, q_yes, q_no, status, outcome, created_at')
       .eq('is_live', true)
       .maybeSingle<Market>()
 

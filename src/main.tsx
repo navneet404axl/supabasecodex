@@ -1,9 +1,11 @@
-import { StrictMode } from 'react'
+import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
 import { FloorLayout } from './components/FloorLayout'
 import { TraderPage } from './pages/TraderPage'
 import './index.css'
+
+const ProjectorPage = lazy(() => import('./pages/ProjectorPage'))
 
 function Placeholder({ title }: { title: string }) {
   return (
@@ -21,7 +23,11 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<TraderPage />} />
-        <Route path="/screen" element={<Placeholder title="Projector view" />} />
+        <Route path="/screen" element={
+          <Suspense fallback={<p className="grid h-dvh place-items-center" role="status">Loading projector…</p>}>
+            <ProjectorPage />
+          </Suspense>
+        } />
         <Route path="/admin" element={<Placeholder title="Host controls" />} />
         <Route path="*" element={<Placeholder title="Page not found" />} />
       </Routes>

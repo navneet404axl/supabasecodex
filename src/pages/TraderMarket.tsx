@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLiveMarket, type Side } from '../hooks/useLiveMarket'
+import { getYesProbability, useLiveMarket, type Side } from '../hooks/useLiveMarket'
 import { supabase } from '../lib/supabase'
 
 const amounts = [25, 50, 100, 250]
@@ -120,7 +120,7 @@ export function TraderMarket({ userId, refreshProfile }: { userId: string; refre
     return <><MarketState message="Waiting for the next market…" waiting />{tradeToast}</>
   }
 
-  const yesProbability = 1 / (1 + Math.exp((market.q_no - market.q_yes) / market.b))
+  const yesProbability = getYesProbability(market)
   const yesCents = Math.round(yesProbability * 100)
   const noCents = 100 - yesCents
   const yesShares = position?.position?.yes_shares ?? 0
