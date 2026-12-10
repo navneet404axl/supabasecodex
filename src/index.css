@@ -29,4 +29,34 @@
   .floor-button {
     @apply rounded-lg bg-yes px-5 py-3.5 text-sm font-black tracking-wide text-floor uppercase transition-colors hover:bg-green-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yes disabled:cursor-not-allowed disabled:opacity-50;
   }
+
+  .market-question {
+    font-size: clamp(1.5rem, 6vw, 2.75rem);
+    line-height: 1.05;
+  }
+
+  .market-probability {
+    font-size: clamp(3.5rem, min(18vw, 16dvh), 7rem);
+    line-height: 0.95;
+  }
+
+  .amount-chip {
+    @apply h-11 rounded-lg border border-white/20 bg-white/5 font-mono text-sm font-bold tabular-nums hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yes disabled:opacity-60;
+  }
+
+  .amount-chip[aria-pressed="true"] {
+    @apply border-white bg-white text-floor hover:bg-neutral-200;
+  }
+
+  .trade-button {
+    @apply flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-lg px-2 text-base leading-tight font-black text-floor uppercase hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-wait disabled:opacity-60 sm:min-h-20 sm:text-lg;
+  }
+
+  .market-notice {
+    @apply rounded-lg border border-white/15 bg-white/5 px-4 py-3 font-bold;
+  }
+
+  .trade-toast {
+    @apply pointer-events-none fixed inset-x-4 bottom-4 z-10 mx-auto w-fit max-w-[calc(100%-2rem)] wrap-anywhere rounded-lg border bg-floor px-4 py-3 text-center text-sm font-bold shadow-lg;
+  }
 }

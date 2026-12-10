@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { FloorLayout } from '../components/FloorLayout'
 import { useProfile } from '../hooks/useProfile'
 import { supabase } from '../lib/supabase'
+import { TraderMarket } from './TraderMarket'
 
 const maxNicknameLength = 20
 
@@ -91,17 +93,20 @@ function Retry({ title, message, onRetry }: { title: string; message: string; on
 function TraderProfile({ userId }: { userId: string }) {
   const { profile, isLoading, error, refresh } = useProfile(userId)
 
-  if (isLoading) return <p role="status">Loading your profile…</p>
-  if (error) return <Retry title="Profile unavailable" message={error} onRetry={refresh} />
-  if (!profile) return <NicknameForm onSaved={refresh} />
+  if (profile) {
+    return (
+      <FloorLayout profile={profile}>
+        <TraderMarket userId={userId} refreshProfile={refresh} />
+      </FloorLayout>
+    )
+  }
+
+  let content = <NicknameForm onSaved={refresh} />
+  if (isLoading) content = <p role="status">Loading your profile…</p>
+  if (error) content = <Retry title="Profile unavailable" message={error} onRetry={refresh} />
 
   return (
-    <h1 className="display-heading flex flex-wrap items-baseline gap-x-3 gap-y-1">
-      <span className="min-w-0 wrap-anywhere">Hi {profile.nickname}</span>
-      <span aria-live="polite" className="font-mono text-lg font-bold tracking-tight text-yes tabular-nums sm:text-2xl">
-        <span className="mr-2 text-neutral-500">·</span>{profile.coins} coins
-      </span>
-    </h1>
+    <FloorLayout>{content}</FloorLayout>
   )
 }
 
@@ -126,22 +131,26 @@ export function TraderPage() {
 
   if (!supabase) {
     return (
-      <div className="max-w-xl">
-        <h1 className="display-heading">Connect Supabase</h1>
-        <p className="mt-4 text-neutral-300">Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.local.</p>
-      </div>
+      <FloorLayout>
+        <div className="max-w-xl">
+          <h1 className="display-heading">Connect Supabase</h1>
+          <p className="mt-4 text-neutral-300">Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.local.</p>
+        </div>
+      </FloorLayout>
     )
   }
 
   if (error) {
     return (
-      <Retry title="Could not join" message={error} onRetry={() => {
-        setError(null)
-        setAttempt((value) => value + 1)
-      }} />
+      <FloorLayout>
+        <Retry title="Could not join" message={error} onRetry={() => {
+          setError(null)
+          setAttempt((value) => value + 1)
+        }} />
+      </FloorLayout>
     )
   }
 
-  if (!userId) return <p role="status">Connecting to The Floor…</p>
+  if (!userId) return <FloorLayout><p role="status">Connecting to The Floor…</p></FloorLayout>
   return <TraderProfile key={userId} userId={userId} />
 }

@@ -23,7 +23,11 @@ export function useProfile(userId: string) {
       .maybeSingle()
 
     if (read === latestRead.current) {
-      setResult({ userId, profile: data, error: error?.message ?? null })
+      setResult((previous) => ({
+        userId,
+        profile: error && previous?.userId === userId ? previous.profile : data,
+        error: error?.message ?? null,
+      }))
     }
   }, [userId])
 
