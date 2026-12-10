@@ -2,7 +2,13 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { Profile } from '../lib/supabase'
 
-export function FloorLayout({ children, profile }: { children: ReactNode; profile?: Profile }) {
+export function FloorLayout({ children, profile, topAligned }: {
+  children: ReactNode
+  profile?: Profile
+  topAligned?: boolean
+}) {
+  const mainSpacing = profile ? 'py-3 sm:py-6' : topAligned ? 'py-6 sm:py-8' : 'justify-center py-12'
+
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-4 sm:px-10">
       <header className="floor-header flex h-14 shrink-0 items-center justify-between gap-3 sm:h-16">
@@ -18,7 +24,7 @@ export function FloorLayout({ children, profile }: { children: ReactNode; profil
           </div>
         )}
       </header>
-      <main className={`flex flex-1 flex-col ${profile ? 'py-3 sm:py-6' : 'justify-center py-12'}`}>
+      <main className={`flex flex-1 flex-col ${mainSpacing}`}>
         {children}
       </main>
     </div>

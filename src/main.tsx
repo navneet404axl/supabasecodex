@@ -6,6 +6,7 @@ import { TraderPage } from './pages/TraderPage'
 import './index.css'
 
 const ProjectorPage = lazy(() => import('./pages/ProjectorPage'))
+const AdminPage = lazy(() => import('./pages/AdminPage'))
 
 function Placeholder({ title }: { title: string }) {
   return (
@@ -28,7 +29,11 @@ createRoot(document.getElementById('root')!).render(
             <ProjectorPage />
           </Suspense>
         } />
-        <Route path="/admin" element={<Placeholder title="Host controls" />} />
+        <Route path="/admin" element={
+          <Suspense fallback={<FloorLayout><p role="status">Loading host controls…</p></FloorLayout>}>
+            <AdminPage />
+          </Suspense>
+        } />
         <Route path="*" element={<Placeholder title="Page not found" />} />
       </Routes>
     </BrowserRouter>
