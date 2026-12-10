@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  --color-floor: #0a0a0a;
+  --color-yes: #22c55e;
+  --color-no: #ef4444;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-floor text-white antialiased;
+  }
+}
+
+@layer components {
+  .floor-header {
+    border-bottom: 2px solid transparent;
+    border-image: linear-gradient(90deg, var(--color-yes) 50%, var(--color-no) 50%) 1;
+  }
+
+  .display-heading {
+    @apply text-5xl leading-[0.95] font-black tracking-[-0.065em] sm:text-7xl;
+  }
+
+  .floor-button {
+    @apply rounded-lg bg-yes px-5 py-3.5 text-sm font-black tracking-wide text-floor uppercase transition-colors hover:bg-green-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yes disabled:cursor-not-allowed disabled:opacity-50;
+  }
+}
